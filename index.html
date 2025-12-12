@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yashashree Pradhan | Dev Profile</title>
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a24;
+            --accent-primary: #8b5cf6; /* Violet */
+            --accent-secondary: #06b6d4; /* Cyan */
+            --accent-alert: #f43f5e; /* Pink/Red for alerts */
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --glass: rgba(26, 26, 36, 0.7);
+            --glass-strong: rgba(15, 15, 20, 0.85);
+            --border: rgba(139, 92, 246, 0.2);
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) var(--bg-dark);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            background-image: 
+                linear-gradient(rgba(15, 15, 19, 0.9), rgba(15, 15, 19, 0.9)),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, #8b5cf6 2px, #8b5cf6 4px);
+            background-size: cover;
+        }
+
+        /* --- Scanline Effect overlay --- */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            position: relative;
+        }
+
+        .avatar::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px dashed rgba(255,255,255,0.3);
+            animation: spin 10s linear infinite;
+        }
+
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .player-title {
+            font-size: 0.8rem;
+            color: var(--accent-secondary);
+            font-family: var(--font-mono);
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-family: var(--font-mono);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-primary);
+            border-color: var(--border);
+            transform: translateX(5px);
+        }
+
+        .status-box {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .xp-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            width: 85%; /* Final Year Progress */
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #fff, var(--accent-muted));
+            -webkit-background-clip: text;
+            text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            font-family: var(--font-mono);
+        }
+
+        /* --- Auto-Scrolling Marquee Deck --- */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            padding: 1rem 0 2rem 0;
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+
+        .marquee-content {
+            display: flex;
+            gap: 2rem;
+            width: max-content;
+            animation: scroll 25s linear infinite;
+        }
+
+        .marquee-content:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); } /* Assumes content is duplicated */
+        }
+
+        .deck-card {
+            width: 300px;
+            min-width: 300px;
+            background: linear-gradient(145deg, rgba(30,30,40,0.9), rgba(20,20,30,0.95));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .deck-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            border-color: var(--accent-primary);
+        }
+
+        .sliding-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+
+        .deck-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Dense Dashboard Grid --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .console-box {
+            background: #000;
+            border: 1px solid #333;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #33ff33;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,255,0,0.1);
+        }
+
+        .console-line {
+            margin-bottom: 4px;
+            opacity: 0;
+            animation: typeIn 0.1s forwards;
+        }
+        
+        /* Stagger animations for console */
+        .console-line:nth-child(1) { animation-delay: 0.1s; }
+        .console-line:nth-child(2) { animation-delay: 0.3s; }
+        .console-line:nth-child(3) { animation-delay: 0.8s; }
+        .console-line:nth-child(4) { animation-delay: 1.2s; }
+        .console-line:nth-child(5) { animation-delay: 1.8s; }
+        .console-line:nth-child(6) { animation-delay: 2.5s; }
+        .console-line:nth-child(7) { animation-delay: 3.0s; }
+
+        .hud-panel {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 10px auto;
+            max-width: 80%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #333;
+            stroke-width: 3.8;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            animation: progress 1s ease-out forwards;
+        }
+
+        .percentage {
+            fill: #fff;
+            font-family: var(--font-mono);
+            font-weight: bold;
+            font-size: 0.5em;
+            text-anchor: middle;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            padding: 8px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+            border-left: 3px solid var(--accent-secondary);
+        }
+
+        /* --- Standard Content Styles --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--glass-strong);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            border-color: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .tag.secondary {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent-secondary);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .skill-group { margin-bottom: 2rem; }
+        .skill-item { margin-bottom: 1rem; }
+        .skill-label { display: flex; justify-content: space-between; margin-bottom: 0.3rem; font-size: 0.9rem; }
+        .skill-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .skill-fill { height: 100%; background: var(--accent-primary); border-radius: 4px; }
+
+        .timeline { border-left: 2px solid var(--border); padding-left: 2rem; margin-left: 1rem; }
+        .timeline-item { position: relative; margin-bottom: 2.5rem; }
+        .timeline-item::before { content: ''; position: absolute; left: -2.6rem; top: 5px; width: 14px; height: 14px; background: var(--bg-dark); border: 2px solid var(--accent-secondary); border-radius: 50%; box-shadow: 0 0 10px var(--accent-secondary); }
+        .timeline-date { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-secondary); margin-bottom: 0.5rem; }
+
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes typeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes progress { from { stroke-dasharray: 0 100; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- Mobile Toggle --- */
+        .menu-toggle { display: none; position: absolute; top: 1rem; right: 1rem; background: var(--bg-panel); border: 1px solid var(--border); color: #fff; padding: 0.5rem; border-radius: 4px; z-index: 100; }
+
+        /* --- Responsive --- */
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .console-box { height: 150px; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { position: absolute; height: 100%; transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .menu-toggle { display: block; }
+            .main-content { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="profile-header">
+            <div class="avatar">YP</div>
+            <div class="player-name">Yashashree P.</div>
+            <div class="player-title">Lvl 4. CSE Student</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <button class="nav-btn active" onclick="showSection('overview')">
+                    <span></span> DASHBOARD
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="showSection('projects')">
+                    <span></span> MISSIONS
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="showSection('experience')">
+                    <span></span> HISTORY
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="showSection('skills')">
+                    <span></span> ABILITIES
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-btn" onclick="showSection('achievements')">
+                    <span></span> TROPHIES
+                </button>
+            </li>
+        </ul>
+
+        <div class="status-box">
+            <div class="status-row">
+                <span>DEGREE LOAD</span>
+                <span style="color:var(--accent-secondary)">85%</span>
+            </div>
+            <div class="xp-bar-container">
+                <div class="xp-bar-fill"></div>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.7rem; color: #666; font-family: var(--font-mono);">
+                Target: B.Tech Grad<br>
+                Status: Final Year
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- SECTION: OVERVIEW -->
+        <section id="overview" class="section active">
+            <h1>COMMAND CENTER</h1>
+            <p class="subtitle">SYSTEM STATUS: ONLINE | SECURE CONNECTION ESTABLISHED</p>
+
+            <!-- Auto-Scrolling Marquee -->
+            <div class="marquee-container">
+                <div class="marquee-content">
+                    <!-- Original Cards -->
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">ID</div>
+                            <span class="tag">Identity</span>
+                            <h3 style="margin-top:10px;">Yashashree Pradhan.</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">CST Undergrad. Problem Solver. Innovator.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+                    
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">AQ</div>
+                            <span class="tag secondary">Active Quest</span>
+                            <h3 style="margin-top:10px;">Mystery Drop</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">Built a startup project innitiative at AIC-RNTU Incubation.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Intern@</div>
+                            <span class="tag">Exp</span>
+                            <h3 style="margin-top:10px;">6 Internships</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">ULINK, C-DAC, CUNY, Imarticus, AcmeGrade, 1M1B.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Edu</div>
+                            <span class="tag secondary">Education</span>
+                            <h3 style="margin-top:10px;">8.04 CGPA</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">Usha Mittal Institute of Technology.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Web</div>
+                            <span class="tag">Web</span>
+                            <h3 style="margin-top:10px;">Full Stack</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">HTML, CSS, JS, Python, SQL.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <!-- DUPLICATE CARDS FOR INFINITE LOOP -->
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Id</div>
+                            <span class="tag">Identity</span>
+                            <h3 style="margin-top:10px;">Yashashree P.</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">CSE Undergrad. Problem Solver. Innovator.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+                    
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">AQ</div>
+                            <span class="tag secondary">Active Quest</span>
+                            <h3 style="margin-top:10px;">Mystery Drop</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">Built a startup project innitiative at AIC-RNTU Incubation.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Exp</div>
+                            <span class="tag">Exp</span>
+                            <h3 style="margin-top:10px;">6 Internships</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">ULINK, C-DAC, CUNY, Imarticus, AcmeGrade, 1M1B.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Edu</div>
+                            <span class="tag secondary">Education</span>
+                            <h3 style="margin-top:10px;">8.04 CGPA</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">Usha Mittal Institute of Technology.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                    <div class="deck-card">
+                        <div>
+                            <div class="deck-icon">Web</div>
+                            <span class="tag">Web</span>
+                            <h3 style="margin-top:10px;">Full Stack</h3>
+                            <p style="font-size:0.85rem; color:#aaa; margin-top:5px;">HTML, CSS, JS, Python, SQL.</p>
+                        </div>
+                        <div class="sliding-bar"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Dense Dashboard Grid -->
+            <div class="dashboard-grid">
+                
+                <!-- 1. System Console -->
+                <div class="console-box">
+                    <div class="console-line">> SYSTEM INITIALIZED...</div>
+                    <div class="console-line">> LOADING USER: YASHASHREE_PRADHAN</div>
+                    <div class="console-line">> FETCHING INTERNSHIP RECORDS... [OK]</div>
+                    <div class="console-line">> DETECTED SKILL: ARTIFICIAL INTELLIGENCE</div>
+                    <div class="console-line">> DETECTED SKILL: WEB DEVELOPMENT</div>
+                    <div class="console-line">> CONNECTING TO GITHUB... SUCCESS</div>
+                    <div class="console-line">> READY FOR ASSIGNMENT.</div>
+                    <div style="position:absolute; bottom:10px; right:10px; animation: blink 1s infinite;">_</div>
+                </div>
+
+                <!-- 2. Holographic HUD (Soft Skills) -->
+                <div class="hud-panel">
+                    <span class="tag secondary" style="margin-bottom:10px;">CREATIVITY MATRIX</span>
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" stroke="#8b5cf6" stroke-dasharray="90, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage">90%</text>
+                    </svg>
+                    <small style="color:var(--text-muted); font-size:0.7rem;">PROBLEM SOLVING</small>
+                </div>
+
+                <!-- 3. Active Protocols -->
+                <div class="hud-panel" style="align-items: flex-start; text-align: left;">
+                    <span class="tag" style="margin-bottom:15px;">ACTIVE PROTOCOLS</span>
+                    <ul class="todo-list" style="width:100%;">
+                        <li class="todo-item">
+                            <span>SP</span> Submit Project
+                        </li>
+                        <li class="todo-item">
+                            <span>UR</span> Update Resume
+                        </li>
+                        <li class="todo-item">
+                            <span>AI</span> Attend Interview
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION: PROJECTS -->
+        <section id="projects" class="section">
+            <h1>QUEST LOG</h1>
+            <p class="subtitle">DEPLOYED PROTOTYPES & COMPLETED MISSIONS.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Farm Sanctuary</span>
+                        <span class="tag">HTML/CSS/JS</span>
+                    </div>
+                    <p>Designed and developed a responsive website for a Farm Sanctuary using Bootstrap and custom JS logic.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">AI Search Engine</span>
+                        <span class="tag secondary">AI / API</span>
+                    </div>
+                    <p>Developed using Contentstack & AI. Focus on NLP and delivering highly relevant search results.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Green Habit Tracker</span>
+                        <span class="tag secondary">Web App</span>
+                    </div>
+                    <p>Energy Savings Habit Tracker gamifying sustainable living. Built for 1M1B Green Internship.</p>
+                </div>
+
+                 <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Digital Clock</span>
+                        <span class="tag">DOM Logic</span>
+                    </div>
+                    <p>Sleek digital working clock built with pure JavaScript logic demonstrating time manipulation.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Photo Editor</span>
+                        <span class="tag">HTML,CSS,JS,python</span>
+                    </div>
+                    <p>Developed a Photo Editor as a Last year capstone project in Diploma.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: EXPERIENCE -->
+        <section id="experience" class="section">
+            <h1>GUILD HISTORY</h1>
+            <p class="subtitle">PROFESSIONAL EXPERIENCE & INTERNSHIPS.</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">CURRENT</div>
+                    <h3>Innovative Founder @ Mystery Drop</h3>
+                    <p style="margin-top: 5px;">SHEvolution Pre-Incubation Program (AIC-RNTU Foundation). Leading innovation.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">6 WEEKS</div>
+                    <h3>Web Dev Intern @ ULINK Software</h3>
+                    <p style="margin-top: 5px;">Developed local hosted websites and front-end tools.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">4 WEEKS</div>
+                    <h3>Cyber Security Intern @ C-DAC</h3>
+                    <p style="margin-top: 5px;">Researched file vulnerabilities and system security protocols.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">RESEARCH</div>
+                    <h3>Research Intern @ CUNY</h3>
+                    <p style="margin-top: 5px;">Micro-scale air pollution research in collaboration with City University of New York.</p>
+                </div>
+
+                 <div class="timeline-item">
+                    <div class="timeline-date">Campus Ambassador</div>
+                    <h3>Campus ambassador @ IIT Bombay Techfest</h3>
+                    <p style="margin-top: 5px;"> creative , event planning and social communities section </p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">green intern</div>
+                    <h3>1M1B green internship</h3>
+                    <p style="margin-top: 5px;"> 1M1B green internship for climate change and sustainability</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: SKILLS -->
+        <section id="skills" class="section">
+            <h1>SKILL TREE</h1>
+            <p class="subtitle">TECHNICAL PROFICIENCY & UNLOCKED ABILITIES.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <h3 style="margin-bottom:1.5rem; color:var(--accent-secondary)">CORE TECH</h3>
+                    <div class="skill-group">
+                        <div class="skill-item">
+                            <div class="skill-label"><span>HTML5 / CSS3</span><span>90%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 90%;"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-label"><span>JavaScript (ES6+)</span><span>80%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 80%; background: var(--accent-secondary);"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-label"><span>Python</span><span>75%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 75%; background: #10b981;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:1.5rem; color:var(--accent-primary)">SPECIALIZATIONS</h3>
+                     <div class="skill-group">
+                        <div class="skill-item">
+                            <div class="skill-label"><span>AI / Prompting</span><span>85%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 85%; background: #ec4899;"></div></div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-label"><span>Data Analysis</span><span>70%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 70%; background: #f59e0b;"></div></div>
+                        </div>
+                         <div class="skill-item">
+                            <div class="skill-label"><span>C / C++</span><span>70%</span></div>
+                            <div class="skill-bar"><div class="skill-fill" style="width: 70%; background: #6366f1;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ACHIEVEMENTS -->
+        <section id="achievements" class="section">
+            <h1>TROPHY CASE</h1>
+            <p class="subtitle">CERTIFICATIONS & HACKATHONS.</p>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                <div class="card" style="text-align: center; border-color: gold;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">F</div>
+                    <h3>Flipkart Runway</h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Season 4 Participant</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">G</div>
+                    <h3>Gen AI Jam</h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Google Developer Club</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">GC</div>
+                    <h3>Google Cloud</h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Study Jam Campaign</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">I</div>
+                    <h3>Ideathon 3.0</h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;">National Certification</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">S</div>
+                    <h3>Postman API</h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;">Student Expert</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">S</div>
+                    <h3> Hp power Lab </h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;"> ideas for viksit bharat</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">S</div>
+                    <h3> SAP workshop certificate </h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;"> Eduwise Upgrade Infotech & Industry </p>
+                </div>
+
+                 <div class="card" style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">S</div>
+                    <h3> Many More.... </h3>
+                    <p style="font-size: 0.8rem; margin-top:5px;"> Interpersonal skills, communication skills, problem solving and creative thinking and 
+professional skills certificates by IBM skillsbuild through completing workshops 
+, HTML certificate with real time project by cognitive class.ai (IBM developer 
+skills network),concept-o-mania by HRidhaan 
+• Participated in Technical Quiz by Thakur college </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Simple Logic to switch tabs
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update Sidebar Active State
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Find the button that calls this function
+            const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(btn => 
+                btn.onclick.toString().includes(sectionId)
+            );
+            if(activeBtn) activeBtn.classList.add('active');
+
+            // Close sidebar on mobile after click
+            if(window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
+
+
+
+
